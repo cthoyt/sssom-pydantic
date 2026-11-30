@@ -6,6 +6,7 @@ from contextlib import closing
 from pathlib import Path
 
 import duckdb
+from bioregistry import NormalizedNamableReference
 from curies import NamableReference
 from curies.vocabulary import has_dbxref, manual_mapping_curation, unspecified_matching_process
 
@@ -19,8 +20,8 @@ from sssom_pydantic.testing import (
 HERE = Path(__file__).parent.resolve()
 V4_PATH = HERE.joinpath("aminoacids_duckdb_db4.bridge")
 
-subject = NamableReference.from_curie("wikidata:Q100980887", name="ornaline")
-obj = NamableReference.from_curie("chebi:133921")
+subject = NormalizedNamableReference.from_curie("wikidata:Q100980887", name="ornaline")
+obj = NormalizedNamableReference.from_curie("chebi:133921")
 
 
 class TestImportBridgeDb(unittest.TestCase):
@@ -83,8 +84,8 @@ class TestImportBridgeDb(unittest.TestCase):
             self.assertEqual("wikidata", mapping.subject.prefix)
             self.assertEqual("Q100980887", mapping.subject.identifier)
             self.assertEqual("ornaline", mapping.subject.name, msg="name isn't propagated")
-            self.assertEqual("chebi", mapping.subject.prefix)
-            self.assertEqual("133921", mapping.subject.identifier)
+            self.assertEqual("chebi", mapping.object.prefix)
+            self.assertEqual("133921", mapping.object.identifier)
             self.assertIsNone(mapping.object.name)
 
             self.assertEqual(has_dbxref.curie, mapping.predicate.curie)

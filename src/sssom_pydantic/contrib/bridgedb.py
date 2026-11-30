@@ -183,12 +183,12 @@ def _get_mappings(
         object_id,
         object_label,
     ) in connection.sql(GET_MAPPINGS_SQL).fetchall():
-        subject = bioregistry.StandardNamableReference(
+        subject = bioregistry.NormalizedNamableReference(
             prefix=code_to_prefix[subject_code],
             identifier=subject_id,
             name=subject_label,
         )
-        obj = bioregistry.StandardNamableReference(
+        obj = bioregistry.NormalizedNamableReference(
             prefix=code_to_prefix[object_code],
             identifier=object_id,
             name=object_label,
@@ -260,9 +260,9 @@ def to_bridgedb(
         _metadata_to_bridgedb(metadata, connection)
 
 
-DATANODE_COLUMNS = ["id", "code", "isPrimary"]
+DATANODE_COLUMNS = ["code", "id", "isPrimary"]
 LINK_COLUMNS = ["codeLeft", "idLeft", "codeRight", "idRight", "bridge"]
-ATTRIBUTE_COLUMNS = ["id", "code", "isPrimary", "attrname", "attrvalue"]
+ATTRIBUTE_COLUMNS = ["code", "id", "isPrimary", "attrname", "attrvalue"]
 
 
 def _get_not_primary(mappings: list[SemanticMapping]) -> set[Reference]:
