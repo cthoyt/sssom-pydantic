@@ -20,10 +20,14 @@ BridgeDb is currently in the process of updating its schema from using Apache De
 using a SQL database (distributed as DuckDB), where it can hopefully converge towards
 using more SSSOM-like fields (see also :mod:`sssom_pydantic.database.sql_database`).
 Despite it's currently limitations, SSSOM Pydantic implements lossy export to BridgeDB
-and import from BridgeDb, demonstrated below.
+and import from BridgeDb, demonstrated below. Further discussion can be found here:
+https://github.com/cthoyt/sssom-pydantic/issues/180.
+
+Export to BridgeDb
+------------------
 
 To construct a BridgeDb-compatible database of semantic mappings imported from Wikidata,
-use:
+use :func:`to_bridgedb`:
 
 .. code-block:: python
 
@@ -45,8 +49,11 @@ To construct a BridgeDb-compatible from a SSSOM file, such as `Biomappings
     mappings = sssom_pydantic.read(url)
     to_bridgedb(mappings, "biomappings.bridge")
 
+Import from BridgeDb
+--------------------
+
 To import mappings from a BridgeDb file, such as the example amino acids mapping
-database used in the SSSOM Pydantic testing suite, use:
+database used in the SSSOM Pydantic testing suite, use :func:`from_bridgedb`:
 
 .. code-block:: python
 
@@ -56,12 +63,18 @@ database used in the SSSOM Pydantic testing suite, use:
     bridgedb_url = "https://raw.githubusercontent.com/cthoyt/sssom-pydantic/refs/heads/main/tests/test_contrib/test_bridgedb/aminoacids_duckdb_db4.bridge"
     mappings: list[SemanticMapping] = from_bridgedb(bridgedb_url)
 
+.. note::
+
+    By default, mappings are assigned ``oboInOwl:hasDbXref`` as a mapping predicate and
+    ``semapv:UnspecifiedMatching`` as a mapping justification.
+
 .. [bridgedb2010] `The BridgeDb framework: standardized access to gene, protein and
     metabolite identifier mapping services <https://doi.org/10.1186/1471-2105-11-5>`_
 """
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from contextlib import closing
 from pathlib import Path
 from textwrap import dedent
@@ -179,8 +192,13 @@ def get_bridgedb_code_to_prefix(*, refresh: bool = False) -> dict[str, str]:
     return code_to_prefix
 
 
-def to_bridgedb(mappings: list[SemanticMapping], path: str | Path) -> None:
-    """Create a BridgeDB file encoded in DuckDB schema v4."""
+def to_bridgedb(mappings: Collection[SemanticMapping], path: str | Path) -> None:
+    """Create a BridgeDB file encoded in DuckDB schema v4.
+
+    :param mappings: A collection of semantic mapping objects
+    :param path: The path to write the BridgeDb file to. By convention, use the
+        ``*.bridge`` file extension
+    """
     import duckdb
 
     with closing(duckdb.connect(path, read_only=False)) as conn:
@@ -196,7 +214,7 @@ def _get_not_primary(mappings: list[SemanticMapping]) -> set[Reference]:
     return set()
 
 
-def _to_bridgedb(mappings: list[SemanticMapping], conn: duckdb.DuckDBPyConnection) -> None:
+def _to_bridgedb(mappings: Collection[SemanticMapping], conn: duckdb.DuckDBPyConnection) -> None:
     references: set[Reference] = {
         reference for mapping in mappings for reference in mapping.get_references()
     }
