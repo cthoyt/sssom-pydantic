@@ -1,4 +1,64 @@
-"""I/O for BridgeDB (DuckDB schema v4)."""
+"""BridgeDb.
+
+`BridgeDb <https://www.bridgedb.org>`_ [bridgedb2010]_ is a framework for semantic
+mappings between biomedical entities including genes, proteins, protein complexes,
+metabolites, reactions, diseases, and publications.
+
+Compared to SSSOM, BridgeDb has a relatively simple model for semantic mappings that
+only includes the identity of the subject and object. Therefore, conversion from SSSOM
+to BridgeDb is lossy, and conversion from BridgeDb to SSSOM assigns the least precise
+mapping type ``oboInOwl:hasDbXref`` and unknown mapping justification
+``semapv:UnspecifiedMatching``.
+
+BridgeDb uses a `void <https://semantic.farm/void>`_-based data model for describing the
+datasets from which its mappings were derived (e.g., Wikidata), but this does not yet
+map cleanly onto SSSOM's notion of `mapping source
+<https://w3id.org/sssom/mapping_source>`_ nor `mapping set
+<https://w3id.org/sssom/MappingSet>`_ metadata.
+
+BridgeDb is currently in the process of updating its schema from using Apache Derby to
+using a SQL database (distributed as DuckDB), where it can hopefully converge towards
+using more SSSOM-like fields (see also :mod:`sssom_pydantic.database.sql_database`).
+Despite it's currently limitations, SSSOM Pydantic implements lossy export to BridgeDB
+and import from BridgeDb, demonstrated below.
+
+To construct a BridgeDb-compatible database of semantic mappings imported from Wikidata,
+use:
+
+.. code-block:: python
+
+    from sssom_pydantic.contrib.wikidata import get_mappings_by_prefix
+    from sssom_pydantic.contrib.bridgedb import to_bridgedb
+
+    mappings = get_mappings_by_prefix("chebi")
+    to_bridgedb(mappings, "wikidata-chebi.bridge")
+
+To construct a BridgeDb-compatible from a SSSOM file, such as `Biomappings
+<https://github.com/biopragmatics/biomappings>`_, use:
+
+.. code-block:: python
+
+    import sssom_pydantic
+    from sssom_pydantic.contrib.bridgedb import to_bridgedb
+
+    url = "https://w3id.org/biopragmatics/biomappings/sssom/biomappings.sssom.tsv"
+    mappings = sssom_pydantic.read(url)
+    to_bridgedb(mappings, "biomappings.bridge")
+
+To import mappings from a BridgeDb file, such as the example amino acids mapping
+database used in the SSSOM Pydantic testing suite, use:
+
+.. code-block:: python
+
+    from sssom_pydantic import SemanticMapping
+    from sssom_pydantic.contrib.bridgedb import from_bridgedb
+
+    bridgedb_url = "https://raw.githubusercontent.com/cthoyt/sssom-pydantic/refs/heads/main/tests/test_contrib/test_bridgedb/aminoacids_duckdb_db4.bridge"
+    mappings: list[SemanticMapping] = from_bridgedb(bridgedb_url)
+
+.. [bridgedb2010] `The BridgeDb framework: standardized access to gene, protein and
+    metabolite identifier mapping services <https://doi.org/10.1186/1471-2105-11-5>`_
+"""
 
 from __future__ import annotations
 
