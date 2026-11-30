@@ -233,7 +233,7 @@ def get_bridgedb_code_to_prefix(*, refresh: bool = False) -> dict[str, str]:
 
 
 def to_bridgedb(
-    mappings: Collection[SemanticMapping], path: str | Path, *, metadata: MappingSet | None = None
+    mappings: Collection[SemanticMapping], path: str | Path, *, metadata: MappingSet
 ) -> None:
     """Create a BridgeDB file encoded in DuckDB schema v4.
 
@@ -246,8 +246,7 @@ def to_bridgedb(
 
     with closing(duckdb.connect(path, read_only=False)) as connection:
         _mappings_to_bridgedb(mappings, connection)
-        if metadata is not None:
-            _metadata_to_bridgedb(metadata, connection)
+        _metadata_to_bridgedb(metadata, connection)
 
 
 DATANODE_COLUMNS = ["id", "code", "isPrimary"]
@@ -322,8 +321,11 @@ def _mappings_to_bridgedb(
 def _metadata_to_bridgedb(metadata: MappingSet, connection: duckdb.DuckDBPyConnection) -> None:
     import pandas as pd
 
+    if metadata.title is None or metadata.version is None:
+        raise ValueError("BridgeDb export requires title and version")
+
     row = {
-        "schema": 4,
+        "schemaversion": 4,
         "BUILDDATE": metadata.publication_date
         if metadata.publication_date is not None
         else datetime.date.today().strftime(DATE_FMT),
@@ -339,7 +341,7 @@ def _main() -> None:
     import sssom_pydantic
 
     mappings, metadata = from_bridgedb(
-        "/Users/cthoyt/dev/sssom-pydantic/tests/test_contrib/test_bridgedb/aminoacids_duckdb_db4.bridge"
+        "/Users/cthoyt/dev/sssom-pydantic/tests/test_contrib/test_bridgedb/aminoacids_duckdb_db4.bridge",
     )
     sssom_pydantic.write(
         mappings,

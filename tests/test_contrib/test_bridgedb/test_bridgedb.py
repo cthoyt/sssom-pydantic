@@ -7,9 +7,12 @@ from pathlib import Path
 from curies import NamableReference
 from curies.vocabulary import has_dbxref, manual_mapping_curation, unspecified_matching_process
 
-from sssom_pydantic import SemanticMapping
+from sssom_pydantic import MappingSet, SemanticMapping
 from sssom_pydantic.contrib.bridgedb import from_bridgedb, to_bridgedb
-from sssom_pydantic.testing import assert_semantic_mapping_in, assert_semantic_mapping_not_in
+from sssom_pydantic.testing import (
+    assert_semantic_mapping_in,
+    assert_semantic_mapping_not_in,
+)
 
 HERE = Path(__file__).parent.resolve()
 V4_PATH = HERE.joinpath("aminoacids_duckdb_db4.bridge")
@@ -58,6 +61,9 @@ class TestImportBridgeDb(unittest.TestCase):
 
     def test_round_trip(self) -> None:
         """Test round-trip semantic mapping."""
+        expected_metadata = MappingSet(
+            id="https://example.org/sssom.tsv", title="test", version="2026-11-30"
+        )
         mapping = SemanticMapping.exact(subject, obj, justification=manual_mapping_curation)
         mapping_simplified = SemanticMapping(
             subject=subject,
@@ -67,7 +73,10 @@ class TestImportBridgeDb(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as tmpdir:
             path = Path(tmpdir).joinpath("test.duckdb")
-            to_bridgedb([mapping], path)
+            to_bridgedb([mapping], path, metadata=expected_metadata)
 
-            mappings = from_bridgedb(path)
+            mappings, metadata = from_bridgedb(path)
             self.assertEqual([mapping_simplified], mappings)
+            # TODO ID?
+            self.assertEqual(expected_metadata.title, metadata.title)
+            self.assertEqual(expected_metadata.version, metadata.version)
