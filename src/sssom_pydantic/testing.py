@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from typing import TYPE_CHECKING, Any
 
 import curies
@@ -15,6 +15,8 @@ if TYPE_CHECKING:
 
 __all__ = [
     "assert_semantic_mapping_equal",
+    "assert_semantic_mapping_in",
+    "assert_semantic_mapping_not_in",
     "assert_semantic_mappings_equal",
 ]
 
@@ -74,3 +76,44 @@ def assert_semantic_mappings_equal(
     if actual is None:
         raise test_case.fail(msg="no mappings were given")
     test_case.assertEqual(list(expected), list(actual))
+
+
+def assert_semantic_mapping_in(
+    test_case: unittest.TestCase,
+    mapping: SemanticMapping,
+    mappings: Collection[SemanticMapping],
+    *,
+    converter: curies.Converter | None = None,
+) -> None:
+    """Assert the mapping is in the collection by s/o pair, triple, and optionally by hash."""
+    test_case.assertIn((mapping.subject, mapping.object), {(m.subject, m.object) for m in mappings})
+    test_case.assertIn(
+        (mapping.subject, mapping.predicate, mapping.object),
+        {(m.subject, m.predicate, m.object) for m in mappings},
+    )
+    if converter is not None:
+        test_case.assertIn(
+            mapping_to_sexpr_str(mapping, converter, _debug=True),
+            {mapping_to_sexpr_str(m, converter, _debug=True) for m in mappings},
+        )
+
+
+def assert_semantic_mapping_not_in(
+    test_case: unittest.TestCase,
+    mapping: SemanticMapping,
+    mappings: Collection[SemanticMapping],
+    *,
+    converter: curies.Converter | None = None,
+) -> None:
+    """Assert the mapping is not in the collection by s/o pair, triple, and optionally by hash."""
+    so = mapping.subject, mapping.object
+    test_case.assertNotIn(so, {(m.subject, m.object) for m in mappings})
+    test_case.assertNotIn(
+        (mapping.subject, mapping.predicate, mapping.object),
+        {(m.subject, m.predicate, m.object) for m in mappings},
+    )
+    if converter is not None:
+        test_case.assertNotIn(
+            mapping_to_sexpr_str(mapping, converter, _debug=True),
+            {mapping_to_sexpr_str(m, converter, _debug=True) for m in mappings},
+        )
