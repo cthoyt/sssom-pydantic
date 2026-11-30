@@ -232,6 +232,11 @@ def get_bridgedb_code_to_prefix(*, refresh: bool = False) -> dict[str, str]:
     return code_to_prefix
 
 
+def get_prefix_to_bridgedb_code(*, refresh: bool = False) -> dict[str, str]:
+    """Get a mapping from Semantic Farm prefix to BridgeDB code."""
+    return {v: k for k, v in get_bridgedb_code_to_prefix(refresh=refresh).items()}
+
+
 def to_bridgedb(
     mappings: Collection[SemanticMapping], path: str | Path, *, metadata: MappingSet
 ) -> None:
@@ -256,7 +261,7 @@ def to_bridgedb(
 
 
 DATANODE_COLUMNS = ["id", "code", "isPrimary"]
-LINK_COLUMNS = ["idLeft", "codeLeft", "idRight", "codeRight", "bridge"]
+LINK_COLUMNS = ["codeLeft", "idLeft", "codeRight", "idRight", "bridge"]
 ATTRIBUTE_COLUMNS = ["id", "code", "isPrimary", "attrname", "attrvalue"]
 
 
@@ -269,7 +274,7 @@ def _mappings_to_bridgedb(
 ) -> None:
     import pandas as pd
 
-    prefix_to_code = {code: prefix for prefix, code in get_bridgedb_code_to_prefix().items()}
+    prefix_to_code = get_prefix_to_bridgedb_code()
 
     references: set[Reference] = {
         reference
