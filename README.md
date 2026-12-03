@@ -194,12 +194,12 @@ $ python3 -m pip install -e .
 
 ### 🥼 Testing
 
-After cloning the repository and installing `tox` with
-`uv tool install tox --with tox-uv` or `python3 -m pip install tox tox-uv`, the
-unit tests in the `tests/` folder can be run reproducibly with:
+After cloning the repository and installing `just` with
+`uv tool install rust-just` or `python3 -m pip install rust-just`, the unit
+tests in the `tests/` folder can be run reproducibly with:
 
 ```console
-$ tox -e py
+$ just test
 ```
 
 Additionally, these tests are automatically re-run with each commit in a
@@ -307,12 +307,12 @@ Note that this deprecates previous workflows using `.pypirc`.
 
 #### Uploading to PyPI
 
-After installing the package in development mode and installing `tox` with
-`uv tool install tox --with tox-uv` or `python3 -m pip install tox tox-uv`, run
-the following from the console:
+After installing the package in development mode and installing `just` with
+`uv tool install rust-just` or `python3 -m pip install rust-just`, run the
+following from the console:
 
 ```console
-$ tox -e finish
+$ just finish
 ```
 
 This script does the following:
