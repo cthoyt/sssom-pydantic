@@ -3,17 +3,17 @@
 ##############
 
 The most recent release can be installed from `PyPI
-<https://pypi.org/project/sssom_pydantic>`_ with uv:
+<https://pypi.org/project/sssom-pydantic>`_ with uv:
 
 .. code-block:: console
 
-    $ uv pip install sssom_pydantic
+    $ uv pip install sssom-pydantic
 
 or with pip:
 
 .. code-block:: console
 
-    $ python3 -m pip install sssom_pydantic
+    $ python3 -m pip install sssom-pydantic
 
 *********************
  Installing from git
