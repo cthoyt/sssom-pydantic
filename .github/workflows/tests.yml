@@ -39,7 +39,7 @@ jobs:
           cache-dependency-glob: "pyproject.toml"
       - name: "Run command"
         run: |
-          uvx --with tox-uv tox -e ${{ matrix.command }}
+          uvx --from rust-just just ${{ matrix.command }}
 
   docs:
     name: Documentation
@@ -48,9 +48,6 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # We only test documentation on the latest version
-        # sphinx 8.0 / sphinx-rtd-theme 3.0 discontinued Python 3.9 support
-        # a year early, which prompted re-thinking about this.
         python-version: ["3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,13 +63,15 @@ jobs:
         run: |
           sudo apt-get install graphviz
       - name: Lint documentation
-        run: uvx --with tox-uv tox -e docs-lint
+        run: uvx --from rust-just just docs-lint
       - name: Check docstring coverage
-        run: uvx --with tox-uv tox -e docstr-coverage
+        run: uvx --from rust-just just docstr-coverage
       - name: Check documentation build with Sphinx
-        run: uvx --with tox-uv tox -e docs-test
+        run: uvx --from rust-just just docs-test
       - name: Lint markdown
-        run: uvx --with tox-uv tox -e lint-markdown
+        run: uvx --from rust-just just lint-markdown
+      - name: Lint justfile
+        run: uvx --from rust-just just lint-justfile
 
   tests:
     name: Tests
@@ -94,9 +93,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "pyproject.toml"
       - name: Test with pytest and generate coverage file
-        run: uvx --with tox-uv tox -e py
+        run:
+          uvx --from rust-just just test
       - name: Run doctests
-        run: uvx --with tox-uv tox -e doctests
+        run:
+          uvx --from rust-just just doctests
       - name: Upload coverage report to codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         if: success()
