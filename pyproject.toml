@@ -209,7 +209,6 @@ omit = [
 [tool.coverage.paths]
 source = [
     "src/sssom_pydantic",
-    ".tox/*/lib/python*/site-packages/sssom_pydantic",
 ]
 
 [tool.coverage.report]
