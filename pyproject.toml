@@ -47,10 +47,10 @@ license-files = ["LICENSE"]
 
 requires-python = ">=3.11"
 dependencies = [
-    "pydantic",
+    "pydantic>=2.12",
     "curies>=0.15.0",
     "pyyaml",
-    "pystow>=0.9.4",
+    "pystow>=0.10.4",
     "tqdm",
 ]
 
@@ -141,7 +141,7 @@ fastapi = [
 wikidata = [
     "wikidata-client>=0.0.7",
     "quickstatements-client>=0.1.2",
-    "bioregistry>=0.15.0",
+    "bioregistry>=0.16.0",
 ]
 cli = [
     "click",
