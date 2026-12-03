@@ -22,7 +22,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Framework :: Pytest",
-    "Framework :: tox",
     "Framework :: Sphinx",
     "Natural Language :: English",
     "Programming Language :: Python",
@@ -47,10 +46,10 @@ license-files = ["LICENSE"]
 
 requires-python = ">=3.11"
 dependencies = [
-    "pydantic",
+    "pydantic>=2.12",
     "curies>=0.15.0",
     "pyyaml",
-    "pystow>=0.9.4",
+    "pystow>=0.10.4",
     "tqdm",
 ]
 
@@ -141,7 +140,7 @@ fastapi = [
 wikidata = [
     "wikidata-client>=0.0.7",
     "quickstatements-client>=0.1.2",
-    "bioregistry>=0.15.0",
+    "bioregistry>=0.16.0",
 ]
 cli = [
     "click",
@@ -174,6 +173,7 @@ skip = [
 plugins = [
     "pydantic.mypy",
 ]
+ignore_missing_imports = true
 
 # Doc8, see https://doc8.readthedocs.io/en/stable/readme.html#ini-file-usage
 [tool.doc8]
@@ -208,7 +208,6 @@ omit = [
 [tool.coverage.paths]
 source = [
     "src/sssom_pydantic",
-    ".tox/*/lib/python*/site-packages/sssom_pydantic",
 ]
 
 [tool.coverage.report]
@@ -318,8 +317,3 @@ replace = "release = \"{new_version}\""
 filename = "src/sssom_pydantic/version.py"
 search = "VERSION = \"{current_version}\""
 replace = "VERSION = \"{new_version}\""
-
-[[tool.bumpversion.files]]
-filename = "CITATION.cff"
-search = "version: {current_version}"
-replace = "version: {new_version}"

@@ -16,7 +16,7 @@ coverage-report:
 
 [doc("run `coverage` with a given subcommand")]
 @coverage command:
-    uvx --from coverage[toml] coverage {{command}}
+    uvx --from coverage[toml] coverage {{ command }}
 
 # Note that the package name is required for discovery
 [doc("test that documentation examples run properly")]
@@ -26,6 +26,10 @@ doctests:
 [doc("test that notebooks can be run to completion")]
 treon:
     uv run treon
+
+[doc("spell check")]
+spelling:
+    uvx codespell src docs tests
 
 [doc("format code")]
 format:
@@ -53,6 +57,10 @@ lint:
 lint-markdown:
     # inspired by https://github.com/astral-sh/uv/blob/98523e2014e9a5c69706623344026d76296e178f/.github/workflows/ci.yml#L67C1-L70C61
     npx --yes prettier --check --prose-wrap always "**/*.md"
+
+[doc("check justfile is properly formatted")]
+lint-justfile:
+    just --fmt --unstable
 
 [doc("run the pyroma tool to check the package friendliness of the project")]
 pyroma:
@@ -93,7 +101,7 @@ docs-test:
 
 [doc("run `bumpversion` with a given subcommand")]
 @bumpversion command:
-    uvx bump-my-version bump {{command}}
+    uvx bump-my-version bump {{ command }}
 
 [doc("make a release")]
 bumpversion-release:
