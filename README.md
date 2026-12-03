@@ -212,7 +212,7 @@ The documentation can be built locally using the following:
 ```console
 $ git clone git+https://github.com/cthoyt/sssom-pydantic.git
 $ cd sssom-pydantic
-$ tox -e docs
+$ just docs
 $ open docs/build/html/index.html
 ```
 
@@ -226,7 +226,7 @@ The documentation can be deployed to [ReadTheDocs](https://readthedocs.io) using
 [`.readthedocs.yml`](.readthedocs.yml) YAML file contains all the configuration
 you'll need. You can also set up continuous integration on GitHub to check not
 only that Sphinx can build the documentation in an isolated environment (i.e.,
-with `tox -e docs-test`) but also that
+with `just docs-test`) but also that
 [ReadTheDocs can build it too](https://docs.readthedocs.io/en/stable/pull-requests.html).
 
 </details>
@@ -328,7 +328,7 @@ This script does the following:
 4. Push to GitHub. You'll need to make a release going with the commit where the
    version was bumped.
 5. Bump the version to the next patch. If you made big changes and want to bump
-   the version by minor, you can use `tox -e bumpversion -- minor` after.
+   the version by minor, you can use `just bumpversion -- minor` after.
 
 #### Releasing on GitHub
 
