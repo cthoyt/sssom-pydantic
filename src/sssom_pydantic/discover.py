@@ -2,9 +2,11 @@
 # requires-python = ">=3.14"
 # dependencies = [
 #     "click>=8.5.1",
-#     "pystow[ratelimit]>=0.10.5",
-#     "sssom-pydantic>=0.6.11",
+#     "sssom-pydantic",
 # ]
+#
+# [tool.uv.sources]
+# sssom-pydantic = { path = "../../" }
 # ///
 
 """Discover SSSOM from GitHub."""
@@ -12,8 +14,9 @@
 import click
 import pystow
 from pystow.github import search_code
+from pystow.utils import write_pydantic_json_list
 
-QUERY = "path:**/*.sssom.tsv -is:fork"
+QUERY = "path:**/*.sssom.tsv -is:fork"  # for some reason, filename search doesn't work
 QUERY = '"curie_map:"'
 
 
@@ -23,9 +26,9 @@ def main(refresh: bool) -> None:
     """Discover SSSOM from GitHub."""
     path = pystow.join("sssom", name="github-search.jsonl")
     click.echo(f"writing to {path}")
-    results = search_code(QUERY, page_limit=3)
-    for _result in results:
-        pass
+    results = search_code(QUERY)
+    results = [r for r in results if r.name.endswith(".sssom.tsv")]
+    write_pydantic_json_list(results, path, indent=2)
 
 
 if __name__ == "__main__":
