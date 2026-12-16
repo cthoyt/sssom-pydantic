@@ -20,7 +20,13 @@ import sssom_pydantic.io
 from sssom_pydantic import MappingSet, MappingSetRecord, SemanticMapping
 from sssom_pydantic.constants import MULTIVALUED
 from sssom_pydantic.examples import EXAMPLES
-from sssom_pydantic.io import _chomp_frontmatter, append, append_unprocessed, write_unprocessed
+from sssom_pydantic.io import (
+    NO_TERM_FOUND,
+    _chomp_frontmatter,
+    append,
+    append_unprocessed,
+    write_unprocessed,
+)
 from sssom_pydantic.models import Record
 from tests import cases
 from tests.cases import (
@@ -583,8 +589,51 @@ class TestIO(cases.MappingTestCaseMixin):
             mesh:C000089	ammeline	skos:exactMatch	chebi:28646	ammeline	semapv:ManualMappingCuration
         """)  # noqa:E501
 
-    def test_no_term_missing_source(self) -> None:
-        """Test loading a NoTermFound."""
+    def test_no_term_object(self) -> None:
+        """Test when the subject is a no-term-found."""
+        content = dedent(f"""\
+            #curie_map:
+            #  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+            #  sssom: https://w3id.org/sssom/
+            #  obo: http://purl.obolibrary.org/obo/
+            #  semapv: https://w3id.org/semapv/vocab/
+            #  skos: http://www.w3.org/2004/02/skos/core#
+            #mapping_set_id: {TEST_MAPPING_SET_ID}
+            subject_id	subject_label	predicate_id	object_id	object_source	mapping_justification
+            CHEBI:747346	non-intentionally added substance	skos:exactMatch	sssom:NoTermFound	obo:CHEBI	semapv:ManualMappingCuration
+        """)  # noqa:E501
+        self.path.write_text(content, encoding="utf-8")
+        mappings, _, _ = sssom_pydantic.read(self.path)
+        self.assertEqual(1, len(mappings))
+        self.assertEqual(NO_TERM_FOUND, mappings[0].object)
+
+    def test_no_term_subject(self) -> None:
+        """Test when the subject is a no-term-found."""
+        content = dedent(f"""\
+            #curie_map:
+            #  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+            #  sssom: https://w3id.org/sssom/
+            #  obo: http://purl.obolibrary.org/obo/
+            #  semapv: https://w3id.org/semapv/vocab/
+            #  skos: http://www.w3.org/2004/02/skos/core#
+            #mapping_set_id: {TEST_MAPPING_SET_ID}
+            object_id	object_label	predicate_id	subject_id	subject_source	mapping_justification
+            CHEBI:747346	non-intentionally added substance	skos:exactMatch	sssom:NoTermFound	obo:CHEBI	semapv:ManualMappingCuration
+        """)  # noqa:E501
+        self.path.write_text(content, encoding="utf-8")
+        mappings, _, _ = sssom_pydantic.read(self.path)
+        self.assertEqual(1, len(mappings))
+        self.assertEqual(NO_TERM_FOUND, mappings[0].subject)
+
+    def test_no_term_double(self) -> None:
+        """Test when the subject and object are no-term-found."""
+        raise NotImplementedError
+
+    def test_no_term_missing_subject_source(self) -> None:
+        """Test when the subject source is missing with a no-term-found."""
+
+    def test_no_term_missing_object_source(self) -> None:
+        """Test when the object source is missing with a no-term-found."""
         content = dedent(f"""\
             #curie_map:
             #  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
@@ -597,7 +646,7 @@ class TestIO(cases.MappingTestCaseMixin):
             CHEBI:747346	non-intentionally added substance	skos:exactMatch	sssom:NoTermFound	semapv:ManualMappingCuration
         """)  # noqa:E501
         self.path.write_text(content, encoding="utf-8")
-        _, _, _, errors = sssom_pydantic.read(self.path, return_errors=True)
+        _mappings, _, _, errors = sssom_pydantic.read(self.path, return_errors=True)
         self.assertEqual(1, len(errors))
         self.assertEqual(..., errors[0].exception)
         # TODO check that the error is missing object_source
