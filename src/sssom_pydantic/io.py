@@ -80,6 +80,8 @@ X = TypeVar("X")
 Y = TypeVar("Y")
 Stage: TypeAlias = Literal["raw", "processing"]
 
+NoTermFound = Reference(prefix="sssom", identifier="NoTermFound")
+
 
 class ParseError(NamedTuple):
     """An error during SSSOM parsing and processing that causes a row to be unrecoverable."""
@@ -183,6 +185,16 @@ def record_to_semantic_mapping(
             return None
         return ENTITY_TYPE_LITERAL_TO_REFERENCE[entity_type]
 
+    subject_source = _parse_curie_or_uri(record.subject_source)
+    object_source = _parse_curie_or_uri(record.object_source)
+
+    if subject == obj == NoTermFound:
+        raise ValueError("nonsense mapping")
+    elif subject.curie == NoTermFound and subject_source is None:
+        raise ValueError("no term found in subject missing source")
+    elif obj.curie == NoTermFound and object_source is None:
+        raise ValueError("no term found in object missing source")
+
     return SemanticMapping(
         subject=subject,
         predicate=predicate,
@@ -200,14 +212,14 @@ def record_to_semantic_mapping(
         subject_category=_parse_curie_or_uri(record.subject_category),
         subject_match_field=_parse_curies_or_uris(record.subject_match_field),
         subject_preprocessing=_parse_curies_or_uris(record.subject_preprocessing),
-        subject_source=_parse_curie_or_uri(record.subject_source),
+        subject_source=subject_source,
         subject_source_version=record.subject_source_version,
         subject_type=_safe_entity_type(record.subject_type),
         predicate_type=_safe_entity_type(record.predicate_type),
         object_category=_parse_curie_or_uri(record.object_category),
         object_match_field=_parse_curies_or_uris(record.object_match_field),
         object_preprocessing=_parse_curies_or_uris(record.object_preprocessing),
-        object_source=_parse_curie_or_uri(record.object_source),
+        object_source=object_source,
         object_source_version=record.object_source_version,
         object_type=_safe_entity_type(record.object_type),
         creators=_parse_curies_or_uris(record.creator_id),
@@ -218,7 +230,7 @@ def record_to_semantic_mapping(
         comment=record.comment,
         curation_rule=_parse_curies_or_uris(record.curation_rule),
         curation_rule_text=record.curation_rule_text,
-        # TODO get fancy with rewriting github issues?
+        # TODO get fancy with rewriting GitHub issues?
         issue_tracker_item=_parse_curie_or_uri(record.issue_tracker_item),
         cardinality=record.mapping_cardinality,
         cardinality_scope=record.cardinality_scope,

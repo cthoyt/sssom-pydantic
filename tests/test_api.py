@@ -582,3 +582,22 @@ class TestIO(cases.MappingTestCaseMixin):
             subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification
             mesh:C000089	ammeline	skos:exactMatch	chebi:28646	ammeline	semapv:ManualMappingCuration
         """)  # noqa:E501
+
+    def test_no_term_missing_source(self) -> None:
+        """Test loading a NoTermFound."""
+        content = dedent(f"""\
+            #curie_map:
+            #  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+            #  sssom: https://w3id.org/sssom/
+            #  obo: http://purl.obolibrary.org/obo/
+            #  semapv: https://w3id.org/semapv/vocab/
+            #  skos: http://www.w3.org/2004/02/skos/core#
+            #mapping_set_id: {TEST_MAPPING_SET_ID}
+            subject_id	subject_label	predicate_id	object_id	mapping_justification
+            CHEBI:747346	non-intentionally added substance	skos:exactMatch	sssom:NoTermFound	semapv:ManualMappingCuration
+        """)  # noqa:E501
+        self.path.write_text(content, encoding="utf-8")
+        _, _, _, errors = sssom_pydantic.read(self.path, return_errors=True)
+        self.assertEqual(1, len(errors))
+        self.assertEqual(..., errors[0].exception)
+        # TODO check that the error is missing object_source
