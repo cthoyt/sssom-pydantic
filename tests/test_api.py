@@ -625,12 +625,23 @@ class TestIO(cases.MappingTestCaseMixin):
         self.assertEqual(1, len(mappings))
         self.assertEqual(NO_TERM_FOUND, mappings[0].subject)
 
-    def test_no_term_double(self) -> None:
-        """Test when the subject and object are no-term-found."""
-        raise NotImplementedError
-
     def test_no_term_missing_subject_source(self) -> None:
         """Test when the subject source is missing with a no-term-found."""
+        content = dedent(f"""\
+            #curie_map:
+            #  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+            #  sssom: https://w3id.org/sssom/
+            #  obo: http://purl.obolibrary.org/obo/
+            #  semapv: https://w3id.org/semapv/vocab/
+            #  skos: http://www.w3.org/2004/02/skos/core#
+            #mapping_set_id: {TEST_MAPPING_SET_ID}
+            object_id	object_label	predicate_id	subject_id	mapping_justification
+            CHEBI:747346	non-intentionally added substance	skos:exactMatch	sssom:NoTermFound	semapv:ManualMappingCuration
+        """)  # noqa:E501
+        self.path.write_text(content, encoding="utf-8")
+        _mappings, _, _, errors = sssom_pydantic.read(self.path, return_errors=True)
+        self.assertEqual(1, len(errors))
+        self.assertEqual("no term found in subject missing source", str(errors[0].exception))
 
     def test_no_term_missing_object_source(self) -> None:
         """Test when the object source is missing with a no-term-found."""
@@ -648,5 +659,4 @@ class TestIO(cases.MappingTestCaseMixin):
         self.path.write_text(content, encoding="utf-8")
         _mappings, _, _, errors = sssom_pydantic.read(self.path, return_errors=True)
         self.assertEqual(1, len(errors))
-        self.assertEqual(..., errors[0].exception)
-        # TODO check that the error is missing object_source
+        self.assertEqual("no term found in object missing source", str(errors[0].exception))

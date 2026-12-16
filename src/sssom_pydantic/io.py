@@ -188,11 +188,9 @@ def record_to_semantic_mapping(
     subject_source = _parse_curie_or_uri(record.subject_source)
     object_source = _parse_curie_or_uri(record.object_source)
 
-    if subject == obj == NO_TERM_FOUND:
-        raise ValueError("nonsense mapping")
-    elif subject.curie == NO_TERM_FOUND and subject_source is None:
+    if subject == NO_TERM_FOUND and subject_source is None:
         raise ValueError("no term found in subject missing source")
-    elif obj.curie == NO_TERM_FOUND and object_source is None:
+    elif obj == NO_TERM_FOUND and object_source is None:
         raise ValueError("no term found in object missing source")
 
     return SemanticMapping(
