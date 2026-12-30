@@ -49,7 +49,7 @@ dependencies = [
     "pydantic>=2.12",
     "curies>=0.15.0",
     "pyyaml",
-    "pystow>=0.10.4",
+    "pystow>=0.10.6",
     "tqdm",
 ]
 
